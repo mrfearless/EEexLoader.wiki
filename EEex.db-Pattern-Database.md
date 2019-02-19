@@ -14,7 +14,7 @@ Each pattern for a EE game function or EE game global variable is defined in an 
 
 * `VerAdj` - is an unsigned integer representing the value to adjust +/- the found pattern address by, to obtain an address to use for matching the `VerBytes` sub-pattern (if `VerBytes` is defined). `VerAdj` is optional.
 
-* `Type` - is a integer value of `0` or ``1. `0` represents a pattern defined for a function. `1` a pattern for a game global variable. `Type` is optional.
+* `Type` - is a integer value of `0`, `1` or `2`. `0` represents a pattern defined for a function. `1` a pattern for a game global variable. `2` represents a pattern to match multiple occurances for, and to store in an array of addresses. `Type` is optional.
 
 # Pattern Entries
 
@@ -44,6 +44,13 @@ An example of an EE game global variable pattern:
 PatBytes=6683F8FF0F84B6000000A1
 PatAdj=34
 Type=1
+```
+
+An example of a type 2 pattern:
+```
+[CreStructExpand]
+PatBytes=68183B0000
+Type=2
 ```
 
 # Pattern Database Limitations

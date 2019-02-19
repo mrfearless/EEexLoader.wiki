@@ -1,4 +1,4 @@
-The EEex.ini file is created in the same folder as the EEex loader if it doesnt already exist. The windows style ini file contains two sections:
+The EEex.ini file is created in the same folder as the EEex loader if it doesnt already exist. The windows style ini file contains two sections at minimum and can store additional sections for type 2 patterns:
 
 * `[Options]`
 * `[EEex]`
@@ -28,3 +28,21 @@ CResRef::operator-notequ=0x0077AE20
 ```
 
 **Note:** For an explanation of the use of `equ` used instead of `=` in key names, see this wiki entry [EEex.db Pattern Database](https://github.com/mrfearless/EEexLoader/wiki/EEex.db-Pattern-Database)
+
+# PatternName Section
+
+Type 2 patterns are stored in a section name that represents the name of the type 2 pattern. The key values stored in this section represent an array of addresses for which the type 2 pattern was found and matched against. The total number of matched addresses is stored in the `Count` key.
+Each address entry is enumerated as key `0`, `1`, `2` etc  - using a 0 based index.
+
+Example of a type 2 pattern section and entries (first few shown for brevity):
+```
+[CreStructExpand]
+Count=42
+0=0x0051C21E
+1=0x0051E0A4
+2=0x00521231
+3=0x0053EE01
+4=0x0053F6AD
+5=0x0053FF0D
+...
+```
