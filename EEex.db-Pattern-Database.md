@@ -14,7 +14,7 @@ Each pattern for a EE game function or EE game global variable is defined in an 
 
 * `VerAdj` - is an unsigned integer representing the value to adjust +/- the found pattern address by, to obtain an address to use for matching the `VerBytes` sub-pattern (if `VerBytes` is defined). `VerAdj` is optional.
 
-* `Type` - is a integer value of `0`, `1` or `2`. `0` represents a pattern defined for a function. `1` a pattern for a game global variable. `2` represents a pattern to match multiple occurances for, and to store in an array of addresses. `Type` is optional.
+* `Type` - is a integer value of `0`, `1`,`2`,`3` or `4`. `0` represents a pattern defined for a function. `1`  represents a pattern for a game global variable (or a pattern to read a `DWORD` from an address). `2` represents a pattern to match multiple occurrences for, and to store in an array of addresses. `3` represents a pattern to read a `BYTE` from an address. `4` represents a pattern to read a `WORD` from an address. `Type` is optional.
 
 # Pattern Entries
 
