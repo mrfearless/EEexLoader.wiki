@@ -197,13 +197,13 @@ PatAdj=-5
 VerBytes=83C4186A00
 VerAdj=24
 ```
-![](/images/PatBytes.png)
+[[/images/PatBytes.png]]
 
 The matching bytes `83C43085C075145050506AFF50FF35` are highlighted in red in the image above. Adjusting the address at which this pattern is found by the `PatAdj` value (`-5`) gives us the location to patch the call to `_luaL_loadstring`. 
 
 Note: _The same pattern can actually be found in another location in the EE game, and thus we use the_ `VerBytes` _and_ `VerAdj` _values to further refine the matching to a specific location, by matching the verify bytes (_`VerBytes`_) at this additional location (adjusting found pattern address by the_ `VerAdj` _value)._
 
-![](/images/PatchLocation.png)
+[[/images/PatchLocation.png]]
 
 The bytes at the `PatchLocation` address shown above in blue are modified in the EE game executable to change the following function call:
 
