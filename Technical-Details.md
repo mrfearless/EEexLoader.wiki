@@ -10,11 +10,11 @@ The Lua `EEexInit` function in turn registers and sets global visibility to othe
 
 # EEex.exe Detail
 
-* [Check game executable exists](#Check game executable exists)
-* [Verify game executable](#Verify game executable)
-* [Check other files exists](#Check other files exists)
-* [Launch game executable](#Launch game executable)
-* [Inject EEex.dll](#Inject EEex.dll)
+* [Check game executable exists](#Check-game-executable-exists)
+* [Verify game executable](#Verify-game-executable)
+* [Check other files exists](#Check-other-files-exists)
+* [Launch game executable](#Launch-game-executable)
+* [Inject EEex.dll](#Inject-EEex.dll)
 
 `EEex.exe` is the loader. It loads the game executable and injects the `EEex.dll`. It can be ran from a command console or by double clicking on the `EEex.exe` file.
 
@@ -55,17 +55,17 @@ The EE game continues as normal, calling the [DllMain](https://docs.microsoft.co
 # EEex.dll Detail
 
 * [Initialization](#Initialization)
-* [Game module information](#Game module information)
-* [Import patterns](#Import patterns)
-* [Verify imported patterns](#Verify imported patterns)
-* [Verify Type 2 patterns](#Verify Type 2 patterns)
-* [Search for patterns](#Search for patterns)
-* [Patch luaL_loadstring](#Patch luaL_loadstring)
-* [Patch SDL_LogMessageV](#Patch SDL_LogMessageV)
-* [Function addresses](#Function addresses)
-* [Variable values](#Variable values)
-* [The EEexLuaInit function](#The EEexLuaInit function])
-* [The Lua EEex_Init function](#The Lua EEex_Init function)
+* [Game module information](#Game-module-information)
+* [Import patterns](#Import-patterns)
+* [Verify imported patterns](#Verify-imported-patterns)
+* [Verify Type 2 patterns](#Verify-Type-2-patterns)
+* [Search for patterns](#Search-for-patterns)
+* [Patch luaL_loadstring](#Patch-luaL_loadstring)
+* [Patch SDL_LogMessageV](#Patch-SDL_LogMessageV)
+* [Function addresses](#Function-addresses)
+* [Variable values](#Variable-values)
+* [The EEexLuaInit function](#The-EEexLuaInit-function])
+* [The Lua EEex_Init function](#The-Lua-EEex_Init-function)
 
 
 
