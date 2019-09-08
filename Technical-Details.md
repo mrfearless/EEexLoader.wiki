@@ -64,7 +64,7 @@ The EE game continues as normal, calling the [DllMain](https://docs.microsoft.co
 * [Patch SDL_LogMessageV](#Patch-SDL_LogMessageV)
 * [Function addresses](#Function-addresses)
 * [Variable values](#Variable-values)
-* [The EEexLuaInit function](#The-EEexLuaInit-function])
+* [The EEexLuaInit function](#The-EEexLuaInit-function)
 * [The Lua EEex_Init function](#The-Lua-EEex_Init-function)
 
 
