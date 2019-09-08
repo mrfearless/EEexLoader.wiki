@@ -83,8 +83,9 @@ Some detailed information about the EE game executable is collected and logged (
 
 The `EEex.db` pattern database file is read to collect all the section names and to count how many patterns are to be imported. See the [EEex.db Pattern Database](EEex.db-Pattern-Database) file for details.
 
-An array (table) of `PATTERN` entries (records), multiplied by the total patterns to import, is created in memory for storing all the imported patterns in a structured format, this table is pointed to by the `PatternsDatabase` variable. Storing the patterns in a structured format allows for easier processing of the patterns later on. Each pattern entry (record) is stored in the following structure:
+An array (table) of [`PATTERN`](#pattern_struct) entries (records), multiplied by the total patterns to import, is created in memory for storing all the imported patterns in a structured format, this table is pointed to by the `PatternsDatabase` variable. Storing the patterns in a structured format allows for easier processing of the patterns later on. Each pattern entry (record) is stored in the following structure:
 
+<a name="pattern_struct"></a>
 ```
 PATTERN         STRUCT
     bFound      DD 0 ; Found flag
@@ -99,13 +100,13 @@ PATTERN         STRUCT
     PatAddress  DD 0 ; Address of function/variable
 PATTERN         ENDS
 ```
-Each pattern name (ini section name `[<PatName>]`) is read to get the pattern bytes (`PatBytes`) key value. This is converted from the text representation of hexadecimal characters to raw byte values and stored in an allocated block of memory. The address of this block of memory is stored in the `PatBytes`field of the current `PATTERN` entry (record). The length of the pattern bytes is stored in the `PatLength` field.
+Each pattern name (ini section name `[<PatName>]`) is read to get the pattern bytes (`PatBytes`) key value. This is converted from the text representation of hexadecimal characters to raw byte values and stored in an allocated block of memory. The address of this block of memory is stored in the `PatBytes`field of the current [`PATTERN`](#pattern_struct) entry (record). The length of the pattern bytes is stored in the `PatLength` field.
 
 If the verify bytes (`VerBytes`) key value exists this is converted from text to raw bytes, stored in allocated memory and the address to this is stored in the `VerBytes` field, along with the length of the verify bytes in the `VerLength` field.
 
-The `PatAdj`, `VerAdj` and `PatType` key value's are also read and stored in the similarly named fields in the current `PATTERN` entry.
+The `PatAdj`, `VerAdj` and `PatType` key value's are also read and stored in the similarly named fields in the current [`PATTERN`](#pattern_struct) entry.
 
-The `EEex.ini` file is read to obtain the address of previously found patterns. The key value pair is in the format of `<PatName>=<address>`. If successfully read, the address is stored in the `PatAddress`field in the the current `PATTERN` entry.  The exception to this is for patterns that are _Type 2_ (`PatType`= `2`) patterns. 
+The `EEex.ini` file is read to obtain the address of previously found patterns. The key value pair is in the format of `<PatName>=<address>`. If successfully read, the address is stored in the `PatAddress`field in the the current [`PATTERN`](#pattern_struct) entry.  The exception to this is for patterns that are _Type 2_ (`PatType`= `2`) patterns. 
 
 _Type 2_ patterns are stored in the `EEex.ini` as an ini section name `[<PatName>]` with a `Count=<x>` key value pair followed by multiple entries in the format of `<n>=<address>` where `n` is `0 - (x-1)`. For example:
 
@@ -118,9 +119,9 @@ Count=42
 n=0x01234ABC
 ```
 
-The `Count` value is stored in the `VerAdj` field of the current `PATTERN` entry. The `PatAddress`field is not set for _Type 2_ patterns and these _Type 2_ patterns are skipped for the verification process. The multiple entries in _Type 2_ patterns are processed separately later on.
+The `Count` value is stored in the `VerAdj` field of the current [`PATTERN`](#pattern_struct) entry. The `PatAddress`field is not set for _Type 2_ patterns and these _Type 2_ patterns are skipped for the verification process. The multiple entries in _Type 2_ patterns are processed separately later on.
 
-The `bFound` in `PATTERN` is not set at this stage, this is used later on. 
+The `bFound` in [`PATTERN`](#pattern_struct) is not set at this stage, this is used later on. 
 
 The total patterns imported is logged in the `EEex.log` file
 
@@ -140,11 +141,11 @@ g_pChitin=0x00785207
 
 Searching for patterns is time consuming and as such is is preferable to verify that a logged pattern is found at the address specified.
 
-Each `PATTERN` entry in the `PatternsDatabase` table is processed. For entries with `PatAddress` that are **not** `0`(new patterns and _Type 2_ patterns have `PatAddress` as `0`) these are checked to verify that the raw bytes at this location matches the pattern bytes pointed to by the `PatBytes` field. The `PatAdj` field value is used to increment/decrement the starting offset of the address to begin the comparison at. 
+Each [`PATTERN`](#pattern_struct) entry in the `PatternsDatabase` table is processed. For entries with `PatAddress` that are **not** `0`(new patterns and _Type 2_ patterns have `PatAddress` as `0`) these are checked to verify that the raw bytes at this location matches the pattern bytes pointed to by the `PatBytes` field. The `PatAdj` field value is used to increment/decrement the starting offset of the address to begin the comparison at. 
 
 If the byte comparison matches a further verification can occur if the `VerBytes` field is **not** `0`. Using the verify bytes pointed to by the`VerBytes` field, and using `VerAdj` to adjust the starting offset from the found address, these bytes are compared to verify that the pattern is indeed correct.
 
-Once a pattern has been successfully verified the `bFound` field of the `PATTERN` entry is set to `TRUE` (except for _Type 2_ patterns).
+Once a pattern has been successfully verified the `bFound` field of the [`PATTERN`](#pattern_struct) entry is set to `TRUE` (except for _Type 2_ patterns).
 
 _Type 2_ (`PatType`= `2`) patterns are not processed or verified at this stage. 
 
@@ -154,37 +155,37 @@ On a first run there will not be any found patterns logged, which will force a s
 
 After the imported patterns are verified, _Type 2_ (`PatType`= `2`) patterns are then processed next for verification.
 
-Each `PATTERN` entry in the `PatternsDatabase` table is processed. Only entries with `PatType`= `2`are processed.
+Each [`PATTERN`](#pattern_struct) entry in the `PatternsDatabase` table is processed. Only entries with `PatType`= `2`are processed.
 
-The `Count` value as stored in the `VerAdj` field of the current `PATTERN` entry is read and used to create an array (`pType2Array`) to store addresses in.
+The `Count` value as stored in the `VerAdj` field of the current [`PATTERN`](#pattern_struct) entry is read and used to create an array (`pType2Array`) to store addresses in.
 
 _Type 2_ patterns are stored in the `EEex.ini` as an ini section name `[<PatName>]` with a `Count=<x>` key value pair followed by multiple entries in the format of `<n>=<address>` where `n` is `0 - (x-1)`. For example:
 
 Each address entry in the ini section name `[<PatName>]` for the _Type 2_ pattern is read and these are checked to verify that the raw bytes at this location matches the pattern bytes pointed to by the `PatBytes` field. The `PatAdj` field value is used to increment/decrement the starting offset of the address to begin the comparison at. Note: the same `PatBytes` and `PatAdj` field values are used to compare each address entry as there is expected to be multiple addresses that match.
 
-If **all** the addresses in the _Type 2_ pattern match successfully then the `bFound` field of the `PATTERN` entry is set to `TRUE`. The `PatAddress` field of the `PATTERN` entry is set to the array of addresses pointed to by `pType2Array`.
+If **all** the addresses in the _Type 2_ pattern match successfully then the `bFound` field of the `PATTERN` entry is set to `TRUE`. The `PatAddress` field of the [`PATTERN`](#pattern_struct) entry is set to the array of addresses pointed to by `pType2Array`.
 
 If **any** of the addresses of the _Type 2_ pattern fail to verify or the `Count` / `PatAdj` value is `0` (first run) then verification will fail, forcing a search for patterns.
 
 ## Search for patterns
 
-Each `PATTERN` entry in the `PatternsDatabase` table is processed. For entries that have the `bFound` field of the `PATTERN` entry is set to `TRUE` these are skipped, having previously been verified.
+Each [`PATTERN`](#pattern_struct) entry in the `PatternsDatabase` table is processed. For entries that have the `bFound` field of the `PATTERN` entry is set to `TRUE` these are skipped, having previously been verified.
 
-The EE game memory is searched for a pattern, starting at the address of the `.TEXT` section (found previously during the [Game module information](#Game module information) stage). The bytes in memory are checked against the bytes pointed to by`PatBytes` in the current `PATTERN` entry. 
+The EE game memory is searched for a pattern, starting at the address of the `.TEXT` section (found previously during the [Game module information](#Game module information) stage). The bytes in memory are checked against the bytes pointed to by`PatBytes` in the current [`PATTERN`](#pattern_struct) entry. 
 
 If the byte comparison matches, a further verification can occur if the `VerBytes` field is **not** `0`. Using the verify bytes pointed to by the`VerBytes` field, and using `VerAdj` to adjust the starting offset from the found address, these bytes are compared to verify that the pattern is indeed correct.
 
-Once a pattern has been found the `bFound` field of the `PATTERN` entry is set to `TRUE` (except for _Type 2_ patterns).
+Once a pattern has been found the `bFound` field of the [`PATTERN`](#pattern_struct) entry is set to `TRUE` (except for _Type 2_ patterns).
 
-_Type 2_ (`PatType`= `2`) patterns don't use the `VerBytes` as they are expected to have multiple occurrences of the same pattern. For _Type 2_ patterns that are found, a dynamic array is increased on each iteration found, (the pointer to this array is stored in the `PatAddress` field), the address at which the iteration is matched is stored in the array and the count of the total matches is stored in the `VerAdj` field of the current `PATTERN` entry. 
+_Type 2_ (`PatType`= `2`) patterns don't use the `VerBytes` as they are expected to have multiple occurrences of the same pattern. For _Type 2_ patterns that are found, a dynamic array is increased on each iteration found, (the pointer to this array is stored in the `PatAddress` field), the address at which the iteration is matched is stored in the array and the count of the total matches is stored in the `VerAdj` field of the current [`PATTERN`](#pattern_struct) entry. 
 
-Once the entire EE game memory has been searched for the current `PATTERN` entries `PatBytes` the pointer is moved to the next `PATTERN` entry and the whole looped process occurs again searching for and comparing bytes in memory.
+Once the entire EE game memory has been searched for the current [`PATTERN`](#pattern_struct) entries `PatBytes` the pointer is moved to the next [`PATTERN`](#pattern_struct) entry in the `PatternDatabase` table and the whole looped process occurs again searching for and comparing bytes in memory.
 
-Once all `PATTERN` entries have been searched, all _Type 2_ patterns are marked as found, and some checking is done to see if any patterns previously imported and not verified have been missed. If so a message is displayed to user that an error has occurred. **Any** missing patterns may result in strange and unpredictable behavior by the EE game using EEex. 
+Once all [`PATTERN`](#pattern_struct) entries have been searched, all _Type 2_ patterns are marked as found, and some checking is done to see if any patterns previously imported and not verified have been missed. If so a message is displayed to user that an error has occurred. **Any** missing patterns may result in strange and unpredictable behavior by the EE game using EEex. 
 
 If **all** patterns have been found, then the addresses of the found patterns are written to the `EEex.ini` file to speed up subsequent runs, by just verifying memory addresses for `PatBytes` instead of having to re-search the entire EE game memory each time. 
 
-New patterns added to the `EEex.db` pattern database will trigger the full search, but will be limited to only those `PATTERN` entries that do not have the `bFound` field set to `TRUE` after verification.
+New patterns added to the `EEex.db` pattern database will trigger the full search, but will be limited to only those [`PATTERN`](#pattern_struct) entries that do not have the `bFound` field set to `TRUE` after verification.
 
 ## Patch luaL_loadstring
 
@@ -246,7 +247,9 @@ Note: _if disassembled it will actually show a specific address, for example:_ `
 
 ## Function addresses
 
-Each `PATTERN` entry in the `PatternsDatabase` table is processed. The pattern name (`PatName`) string is first checked to see if it begins with `_lua` and if it does it is then compared against specific Lua function name strings. If a match occurs the `PatAddress` value is saved to a global variable. These global variables are prefixed with `F_` for function. Prototypes for each of the functions are previously defined to allow for calling these functions directly in the EE game via the use of `Invoke` or with the `call` instruction. For example the address of the `_lua_pushnumber` function is stored in a `F_Lua_pushnumber` global variable, and can be called as:
+Each [`PATTERN`](#pattern_struct) entry in the `PatternsDatabase` table is processed. The pattern name (`PatName`) string is first checked to see if it begins with `_lua` and if it does it is then compared against specific Lua function name strings. If a match occurs the `PatAddress` value is saved to a global variable. 
+
+These global variables are prefixed with `F_` for function. Prototypes for each of the functions are previously defined to allow for calling these functions directly in the EE game via the use of `Invoke` or with the `call` instruction. For example the address of the `_lua_pushnumber` function is stored in a `F_Lua_pushnumber` global variable, and can be called as:
 
 ```
 push eax
@@ -269,7 +272,7 @@ Invoke F_Lua_pushnumber, lua_State, qwAddress
 
 _Type 1_ (`PatType`= `1`),  _Type 3_ (`PatType`= `3`) and _Type 4_ (`PatType`= `4`) patterns are processed after all patterns have been imported, verified and/or searched for.
 
-These pattern types are used to read a value at the address of the pattern found (stored in the `PatAddress` field of the `PATTERN` entry). 
+These pattern types are used to read a value at the address of the pattern found (stored in the `PatAddress` field of the [`PATTERN`](#pattern_struct) entry). 
 
 For _Type 1_ patterns, a `DWORD` is read at the `PatAddress` address and this value is stored in the `PatAddress` field, replacing the previous value.
 
@@ -277,7 +280,7 @@ For _Type 3_ patterns, a `BYTE` is read at the `PatAddress` address and this val
 
 For _Type 4_ patterns, a `WORD` is read at the `PatAddress` address and this value is stored in the `PatAddress` field, replacing the previous value.
 
-Note: _the original_ `PatAddress` _value is not required after reading the address, thus it is save to re-use the same field in the_`PATTERN` _entry to store the new content_
+Note: _the original_ `PatAddress` _value is not required after reading the address, thus it is save to re-use the same field in the_ [`PATTERN`](#pattern_struct) _entry to store the new content_
 
 Additionally the `_g_lua` _Type 1_ pattern when found during this process is stored in a global variable for later use with using the Lua state in the EE game and using the Lua functions stored in the `EEex.dll`. It is stored in a `p_lua` variable, which is itself a pointer to the `g_lua` Lua state.
 
